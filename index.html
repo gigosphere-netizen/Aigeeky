@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geeky AI | هوش مصنوعی عبدالرضا عطائی</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100;400;700&display=swap');
+        body { font-family: 'Vazirmatn', sans-serif; background-color: #050505; color: #e5e7eb; }
+        .gold-gradient { background: linear-gradient(90deg, #BF953F, #FCF6BA, #AA771C); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .gold-border { border: 1px solid rgba(191, 149, 63, 0.4); }
+        .gold-btn { background: linear-gradient(45deg, #BF953F, #AA771C); color: #000; font-weight: bold; transition: 0.3s; }
+        .gold-btn:hover { box-shadow: 0 0 15px #BF953F; transform: translateY(-2px); }
+        
+        /* افکت نئون در حال چرخش دور کادر چت */
+        .neon-wrapper { position: relative; padding: 3px; border-radius: 20px; overflow: hidden; }
+        .neon-wrapper::before {
+            content: ''; position: absolute; width: 150%; height: 150%;
+            background: conic-gradient(transparent, #BF953F, transparent, #FCF6BA);
+            animation: rotate 4s linear infinite; top: -25%; left: -25%;
+        }
+        @keyframes rotate { 100% { transform: rotate(360deg); } }
+        .chat-container { position: relative; background: #0a0a0a; border-radius: 18px; z-index: 1; height: 450px; display: flex; flex-direction: column; }
+        .messages { flex-grow: 1; overflow-y: auto; padding: 20px; scrollbar-width: thin; }
+        .glass { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(10px); border: 1px solid rgba(191, 149, 63, 0.1); }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+
+    <!-- Header -->
+    <header class="p-6 flex justify-between items-center max-w-7xl mx-auto">
+        <div class="text-3xl font-bold gold-gradient tracking-tighter">GEEKY.IR</div>
+        <div class="text-xs text-gray-400 hidden md:block">مدیریت: عبدالرضا عطائی | ۰۹۱۳۱۴۸۰۳۹۵</div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-6 pt-10 text-center">
+        <h1 class="text-4xl md:text-6xl font-bold mb-4 animate__animated animate__fadeIn">قدرت هوش مصنوعی در <span class="gold-gradient">گیکی</span></h1>
+        <p class="text-gray-500 mb-10">سوال بپرسید، کد بخواهید یا محتوا تولید کنید؛ همه در یکجا.</p>
+
+        <!-- چت باکس نئونی هوشمند -->
+        <div class="max-w-3xl mx-auto neon-wrapper shadow-2xl">
+            <div class="chat-container">
+                <div id="chat-box" class="messages text-right space-y-4 text-sm">
+                    <div class="glass p-3 rounded-2xl inline-block">سلام! من هوش مصنوعی سایت Geeky هستم. چطور می‌تونم بهت کمک کنم؟</div>
+                </div>
+                
+                <div class="p-4 bg-white/5 flex gap-2">
+                    <input id="user-input" type="text" placeholder="چیزی تایپ کنید..." class="w-full bg-transparent border-b border-amber-900/50 p-2 outline-none focus:border-amber-400 transition text-sm">
+                    <button onclick="sendMessage()" class="gold-btn px-5 py-2 rounded-lg">
+                        <i id="send-icon" class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="mt-20 p-10 text-center border-t border-white/5">
+        <p class="text-xs text-gray-600">طراحی و اجرا برای دامنه GEEKY.IR توسط عبدالرضا عطائی</p>
+    </footer>
+
+    <script>
+        const API_KEY = "aisure_i3JAYyUMxMPy2NvsrZRCNxQyWKWUtX1GJZdniyvO";
+        const chatBox = document.getElementById('chat-box');
+        const userInput = document.getElementById('user-input');
+        const sendIcon = document.getElementById('send-icon');
+
+        async function sendMessage() {
+            const text = userInput.value.trim();
+            if (!text) return;
+
+            // نمایش پیام کاربر
+            appendMessage('user', text);
+            userInput.value = '';
+            
+            // نمایش حالت بارگذاری
+            const loadingId = appendMessage('bot', 'در حال پردازش...');
+            sendIcon.className = "fas fa-spinner fa-spin";
+
+            try {
+                const response = await fetch('https://api.openai.com/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${API_KEY}`
+                    },
+                    body: JSON.stringify({
+                        model: "gpt-3.5-turbo", // یا نسخه مورد نظر شما
+                        messages: [{role: "user", content: text}],
+                        temperature: 0.7
+                    })
+                });
+
+                const data = await response.json();
+                const aiResponse = data.choices[0].message.content;
+                
+                // جایگزینی متن بارگذاری با پاسخ واقعی
+                document.getElementById(loadingId).innerText = aiResponse;
+
+            } catch (error) {
+                document.getElementById(loadingId).innerText = "متأسفانه خطایی رخ داد. اتصال را چک کنید.";
+            } finally {
+                sendIcon.className = "fas fa-paper-plane";
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }
+        }
+
+        function appendMessage(role, text) {
+            const id = 'msg-' + Date.now();
+            const div = document.createElement('div');
+            div.className = role === 'user' ? 'text-left' : 'text-right';
+            div.innerHTML = `<div id="${id}" class="${role === 'user' ? 'bg-amber-700/20' : 'glass'} p-3 rounded-2xl inline-block max-w-[85%] animate__animated animate__fadeInUp">${text}</div>`;
+            chatBox.appendChild(div);
+            chatBox.scrollTop = chatBox.scrollHeight;
+            return id;
+        }
+
+        // ارسال با دکمه Enter
+        userInput.addEventListener("keypress", (e) => {
+            if (e.key === "Enter") sendMessage();
+        });
+    </script>
+</body>
+</html>
